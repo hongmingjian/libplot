@@ -178,8 +178,9 @@ void ExecuteDrawCommands(HDC hdc, std::vector<struct plt_render_cmd>& cmds) {
 				hOldBrush = (HBRUSH)SelectObject(hdc, hCurBrush);
 			}
 
+			// The rectangle that is drawn excludes the bottom and right edges.
             Rectangle(hdc, (int)(cmd.x), (int)(cmd.y),
-					       (int)(cmd.x + cmd.arg1), (int)(cmd.y + cmd.arg2));
+					       (int)(cmd.x + cmd.arg1 + 1), (int)(cmd.y + cmd.arg2 + 1));
 
 			if (hOldBrush)
 				SelectObject(hdc, hOldBrush);
