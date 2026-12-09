@@ -503,82 +503,82 @@
                                                    :key-press-mask))
 
         (g:g-signal-connect window "destroy"
-                            (lambda (widget)
-                              (declare (ignore widget))
-                              (when plot
-                                (plt-destroy plot))
-                              (cffi:close-foreign-library 'libplot)
-                              (gtk:leave-gtk-main)))
+          (lambda (widget)
+            (declare (ignore widget))
+            (when plot
+              (plt-destroy plot))
+            (cffi:close-foreign-library 'libplot)
+            (gtk:leave-gtk-main)))
 
         (g:g-signal-connect drawing-area "draw"
-                            (lambda (widget cr)
-                              (declare (ignore widget))
-                              (when plot
-                                (let ((ptr (gobject:pointer cr)))
-                                  (plt-render plot ptr))
-                                gdk:+gdk-event-stop+)))
+          (lambda (widget cr)
+            (declare (ignore widget))
+            (when plot
+              (let ((ptr (gobject:pointer cr)))
+                (plt-render plot ptr))
+              gdk:+gdk-event-stop+)))
 
         (g:g-signal-connect drawing-area "configure-event"
-                            (lambda (widget event)
-                              (declare (ignore widget))
-                              (when plot
-                                (let* ((width (gdk:gdk-event-configure-width event))
-                                       (height (gdk:gdk-event-configure-height event)))
-                                  (let ((size-str (format nil "~dx~d" width height)))
-                                    (plt-set-option plot "plot.size" size-str)
-                                    (gtk:gtk-widget-queue-draw drawing-area)))
-                                t)))
+          (lambda (widget event)
+            (declare (ignore widget))
+            (when plot
+              (let* ((width (gdk:gdk-event-configure-width event))
+                     (height (gdk:gdk-event-configure-height event)))
+                (let ((size-str (format nil "~dx~d" width height)))
+                  (plt-set-option plot "plot.size" size-str)
+                  (gtk:gtk-widget-queue-draw drawing-area)))
+              t)))
 
         (g:g-signal-connect drawing-area "scroll-event"
-                            (lambda (widget event)
-                              (when plot
-                                (let ((scroll-state (gdk:gdk-event-scroll-state event)))
-                                  (when (and scroll-state (member :control-mask scroll-state))
-                                    (let* ((direction (gdk:gdk-event-scroll-direction event))
-                                           (x (gdk:gdk-event-scroll-x event))
-                                           (y (gdk:gdk-event-scroll-y event))
-                                           (factor (cond
-                                                     ((eq direction :up) 1.25)
-                                                     ((eq direction :down) (/ 1.25))
-                                                     (t 1.0)))
-                                           )
-                                      (when (/= factor 1.0)
-                                        (plt-zoom plot (float x 1.0f0) (float y 1.0f0) (float factor 1.0f0))
-                                        (gtk:gtk-widget-queue-draw widget)
-                                        t)))))))
+          (lambda (widget event)
+            (when plot
+              (let ((scroll-state (gdk:gdk-event-scroll-state event)))
+                (when (and scroll-state (member :control-mask scroll-state))
+                  (let* ((direction (gdk:gdk-event-scroll-direction event))
+                         (x (gdk:gdk-event-scroll-x event))
+                         (y (gdk:gdk-event-scroll-y event))
+                         (factor (cond
+                                   ((eq direction :up) 1.25)
+                                   ((eq direction :down) (/ 1.25))
+                                   (t 1.0)))
+                         )
+                    (when (/= factor 1.0)
+                      (plt-zoom plot (float x 1.0f0) (float y 1.0f0) (float factor 1.0f0))
+                      (gtk:gtk-widget-queue-draw widget)
+                      t)))))))
 
         (g:g-signal-connect drawing-area "motion-notify-event"
-                            (lambda (widget event)
-                              (declare (ignore widget))
-                              (when plot
-                                (let* ((x (gdk:gdk-event-motion-x event))
-                                       (y (gdk:gdk-event-motion-y event)))
-                                  (cffi:with-foreign-objects ((x-ref :float)
-                                                              (y-ref :float)
-                                                              (y2-ref :float))
-                                    (plt-pix2math plot (float x 1.0f0) (float y 1.0f0) x-ref y-ref y2-ref)
-                                    (let ((lx (cffi:mem-ref x-ref :float))
-                                          (ly (cffi:mem-ref y-ref :float))
-                                          (ly2 (cffi:mem-ref y2-ref :float)))
-                                      (setf (gtk:gtk-window-title window)
-                                            (format nil "Libplot demo: (~A, ~A) -> (~A, ~A, ~A)" x y lx ly ly2))))
+          (lambda (widget event)
+            (declare (ignore widget))
+            (when plot
+              (let* ((x (gdk:gdk-event-motion-x event))
+                     (y (gdk:gdk-event-motion-y event)))
+                (cffi:with-foreign-objects ((x-ref :float)
+                                            (y-ref :float)
+                                            (y2-ref :float))
+                  (plt-pix2math plot (float x 1.0f0) (float y 1.0f0) x-ref y-ref y2-ref)
+                  (let ((lx (cffi:mem-ref x-ref :float))
+                        (ly (cffi:mem-ref y-ref :float))
+                        (ly2 (cffi:mem-ref y2-ref :float)))
+                    (setf (gtk:gtk-window-title window)
+                          (format nil "Libplot demo: (~A, ~A) -> (~A, ~A, ~A)" x y lx ly ly2))))
 
-                                  (when (member :button1-mask (gdk:gdk-event-motion-state event))
-                                    (let* ((dx (- x last-x))
-                                           (dy (- y last-y)))
-                                      (plt-pan plot (float dx 1.0f0) (float dy 1.0f0))
-                                      (setf last-x x
-                                            last-y y)
-                                      (gtk:gtk-widget-queue-draw drawing-area)))
-                                  t))))
+                (when (member :button1-mask (gdk:gdk-event-motion-state event))
+                  (let* ((dx (- x last-x))
+                         (dy (- y last-y)))
+                    (plt-pan plot (float dx 1.0f0) (float dy 1.0f0))
+                    (setf last-x x
+                          last-y y)
+                    (gtk:gtk-widget-queue-draw drawing-area)))
+                t))))
 
         (g:g-signal-connect drawing-area "button-press-event"
-                            (lambda (widget event)
-                              (declare (ignore widget))
-                              (when (= (gdk:gdk-event-button-button event) 1)
-                                (setf last-x (gdk:gdk-event-button-x event)
-                                      last-y (gdk:gdk-event-button-y event)))
-                              t))
+          (lambda (widget event)
+            (declare (ignore widget))
+            (when (= (gdk:gdk-event-button-button event) 1)
+              (setf last-x (gdk:gdk-event-button-x event)
+                    last-y (gdk:gdk-event-button-y event)))
+            t))
 
         (gtk:gtk-container-add window drawing-area)
         (gtk:gtk-widget-show-all window)))))

@@ -23,7 +23,8 @@ int g_idTimer = 1001;
 static bool g_isPanning = false;
 static POINT g_lastMousePos;
 
-COLORREF convertColor(const char* str) {
+COLORREF convertColor(const char* str)
+{
     if (!str || strlen(str) == 0)
 		return RGB(0, 0, 0);
     std::string s(str);
@@ -48,7 +49,8 @@ COLORREF convertColor(const char* str) {
     return RGB(0, 0, 0);
 }
 
-int convertLineStyle(const char* styleStr) {
+int convertLineStyle(const char* styleStr)
+{
     std::string s(styleStr);
 	if (s == "")     return PS_NULL;
     if (s == "-")    return PS_SOLID;
@@ -59,14 +61,16 @@ int convertLineStyle(const char* styleStr) {
     return PS_NULL;
 }
 
-HPEN CreateGDIRenderPen(int style, int width, COLORREF color) {
+HPEN CreateGDIRenderPen(int style, int width, COLORREF color)
+{
     if (style == PS_SOLID)
 		return CreatePen(PS_SOLID, width, color);
     LOGBRUSH lb = { BS_SOLID, color, 0 };
     return ExtCreatePen(PS_GEOMETRIC | style, width, &lb, 0, NULL);
 }
 
-void ExecuteDrawCommands(HDC hdc, std::vector<struct plt_render_cmd>& cmds) {
+void ExecuteDrawCommands(HDC hdc, std::vector<struct plt_render_cmd>& cmds)
+{
     COLORREF oldTextColor = GetTextColor(hdc);
 	COLORREF curPenColor;
     int curPenStyle;
@@ -197,7 +201,8 @@ void ExecuteDrawCommands(HDC hdc, std::vector<struct plt_render_cmd>& cmds) {
 	SetTextColor(hdc, oldTextColor);
 }
 
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
+LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
     switch (message) {
     case WM_CREATE: {
 		SetTimer(hWnd, g_idTimer, 1000, NULL);
@@ -318,15 +323,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 
             g_plt->pix2math(curX, curY, &logicalX, &logicalY, &logicalY2);
 
-#ifdef UNICODE
-            wchar_t szTitle[256];
-            swprintf_s(szTitle, L"Libplot demo: (%d, %d) -> (%g, %g, %g)", curX, curY, logicalX, logicalY, logicalY2);
-            SetWindowTextW(hWnd, szTitle);
-#else
             char szTitle[256];
             sprintf_s(szTitle, "Libplot demo: (%d, %d) -> (%g, %g, %g)", curX, curY, logicalX, logicalY, logicalY2);
             SetWindowTextA(hWnd, szTitle);
-#endif
         }
         return 0;
     }
@@ -428,7 +427,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
     return 0;
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
+{
 #ifdef _DEBUG
     AllocConsole();
     freopen("CONOUT$", "w", stdout);
@@ -445,12 +445,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     wcex.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     wcex.lpszClassName = szClassName;
 
-    if (!RegisterClassExW(&wcex)) return 0;
+    if (!RegisterClassExW(&wcex))
+		return 0;
 
     HWND hWnd = CreateWindowW(szClassName, L"Libplot demo", WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, g_plotWidth, g_plotHeight, NULL, NULL, hInstance, NULL);
 
-    if (!hWnd) return 0;
+    if (!hWnd)
+		return 0;
 
     ShowWindow(hWnd, nCmdShow);
     UpdateWindow(hWnd);
