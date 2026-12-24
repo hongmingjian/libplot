@@ -23,6 +23,32 @@ int g_idTimer = 1001;
 static bool g_isPanning = false;
 static POINT g_lastMousePos;
 
+// Generate Archimedean spiral data
+void GenerateArchimedeanSpiral(std::vector<float>& xData, std::vector<float>& yData, int coord)
+{
+    std::random_device rd;
+    std::mt19937 gen(rd());
+
+    float a = 0, b = 1;
+    std::uniform_int_distribution<int> distrib(3, 6);
+    int nturns = distrib(gen);
+    int npoints_per_turn = 72;
+    int npoints = nturns * npoints_per_turn;
+    float step = 2.0f * M_PI / npoints_per_turn;
+    
+    for (int i = 0; i < npoints+1; ++i) {
+        float theta = i * step;
+        float r = a + b * theta;
+        if (coord == COORD_CARTESIAN) {
+            xData.push_back(r * std::cos(theta));
+            yData.push_back(r * std::sin(theta));
+        } else {
+            xData.push_back(std::fmod(theta, 2.0f * M_PI));
+            yData.push_back(r);
+        }
+    }
+}
+
 COLORREF convertColor(const char* str)
 {
     if (!str || strlen(str) == 0)
@@ -243,27 +269,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 			if (g_plt) {
 				std::vector<float> xData;
 				std::vector<float> yData;
-
-				std::random_device rd;
-				std::mt19937 gen(rd());
-
-				float a = 0, b = 1;
-				std::uniform_int_distribution<int> distrib(3, 6);
-				int nturns = distrib(gen);
-				int npoints_per_turn = 72;
-				int npoints = nturns * npoints_per_turn;
-				float step = 2.0f * M_PI / npoints_per_turn;
-				for (int i = 0; i < npoints+1; ++i) {
-					float theta = i * step;
-					float r = a + b * theta;
-					if (g_coord == COORD_CARTESIAN) {
-						xData.push_back(r * std::cos(theta));
-						yData.push_back(r * std::sin(theta));
-					} else {
-						xData.push_back(std::fmod(theta, 2.0f * M_PI));
-						yData.push_back(r);
-					}
-				}
+				GenerateArchimedeanSpiral(xData, yData, g_coord);
 
 				if (g_curves.empty()) {
 					Curve<float> *curve = new Curve<float>(g_plt);
